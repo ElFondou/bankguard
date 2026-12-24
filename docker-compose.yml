@@ -1,0 +1,27 @@
+# One command: docker compose up --build   ->  http://localhost:3000
+# The db/ folder is loaded automatically the first time the database volume is created.
+services:
+  db:
+    image: postgres:16
+    environment:
+      POSTGRES_DB: bankguard
+      POSTGRES_PASSWORD: postgres
+    ports: ["5432:5432"]          # so pgAdmin 4 can connect to localhost:5432
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+      - ./db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d bankguard"]
+      interval: 5s
+      retries: 10
+  web:
+    build: .
+    environment:
+      DATABASE_URL: postgres://postgres:postgres@db:5432/bankguard
+      SESSION_SECRET: dev-only-secret-change-me
+    ports: ["3000:3000"]
+    depends_on:
+      db:
+        condition: service_healthy
+volumes:
+  pgdata:

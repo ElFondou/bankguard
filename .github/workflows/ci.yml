@@ -1,0 +1,41 @@
+name: CI
+on: [push, pull_request]
+
+jobs:
+  database-and-app:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: bankguard
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s
+          --health-timeout 5s --health-retries 10
+    env:
+      PGHOST: localhost
+      PGUSER: postgres
+      PGPASSWORD: postgres
+      PGDATABASE: bankguard
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - name: Load schema
+        run: psql -v ON_ERROR_STOP=1 -f db/01_schema.sql
+      - name: Load demo data
+        run: psql -v ON_ERROR_STOP=1 -f db/02_seed.sql
+      - name: Verify detection results
+        run: |
+          check() { test "$(psql -tAc "$1")" = "$2" || { echo "FAILED: $1 (expected $2)"; exit 1; }; }
+          check "SELECT COUNT(*) FROM banks" 4
+          check "SELECT COUNT(*) FROM system_alerts" 8
+          check "SELECT COUNT(*) FROM report_revisions" 4
+          check "SELECT COUNT(*) FROM investigations" 3
+          check "SELECT COUNT(*) FROM sanctions" 2
+          check "SELECT risk_score FROM financial_reports WHERE report_id = 6" 75.00
+          check "SELECT status FROM financial_reports WHERE report_id = 8" Rejected
+      - run: npm install
+      - run: node --check server.js

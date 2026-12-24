@@ -1,0 +1,17 @@
+{
+  "name": "bankguard",
+  "version": "1.0.0",
+  "description": "Banking financial report fraud detection - Express + PostgreSQL",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --env-file=.env server.js",
+    "db:init": "node --env-file=.env scripts/init-db.js"
+  },
+  "engines": { "node": ">=20.6" },
+  "dependencies": {
+    "express": "^4.21.2",
+    "pg": "^8.13.1"
+  },
+  "license": "MIT"
+}

@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>BankGuard - Financial Report Fraud Detection</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <section id="login" class="login hidden">
+    <form id="loginForm" class="card login-card">
+      <h1>BankGuard</h1>
+      <p class="muted">Banking financial report fraud detection</p>
+      <label>Username <input name="username" autocomplete="username" required></label>
+      <label>Password <input name="password" type="password" autocomplete="current-password" required></label>
+      <p id="loginError" class="error"></p>
+      <button class="btn primary" type="submit">Sign in</button>
+      <p class="muted small">Demo accounts (password <code>Password123!</code>):<br>
+        Reporter: <code>reporter.bns</code>, <code>reporter.bsm</code>, <code>reporter.bmj</code>, <code>reporter.bcu</code><br>
+        Investigator: <code>auditor1</code>, <code>auditor2</code></p>
+    </form>
+  </section>
+
+  <div id="shell" class="shell hidden">
+    <aside class="side">
+      <div class="brand">BankGuard</div>
+      <nav id="nav"></nav>
+      <div class="who"><div id="whoName"></div><div id="whoRole" class="muted small"></div>
+        <button id="logout" class="btn small">Sign out</button></div>
+    </aside>
+    <main class="main">
+      <h2 id="title"></h2>
+      <p id="sub" class="sub"></p>
+      <div id="toolbar" class="toolbar"></div>
+      <div id="content"></div>
+    </main>
+  </div>
+
+  <div id="toasts" aria-live="polite"></div>
+  <dialog id="modal"><form method="dialog" id="modalForm"></form></dialog>
+  <script src="app.js"></script>
+</body>
+</html>
