@@ -31,31 +31,6 @@ Reporters never see alerts or risk scores, so a flagged report does not tip off 
 **Docker alternative:** `docker compose up --build` starts PostgreSQL (port 5432, so pgAdmin 4 can connect to
 `localhost`) and the app, and loads both SQL files automatically.
 
-## Put it on GitHub
-
-```bash
-git init
-git add .
-git commit -m "BankGuard: fraud detection database and web app"
-git branch -M main
-git remote add origin https://github.com/<your-username>/bankguard.git
-git push -u origin main
-```
-
-Every push runs `.github/workflows/ci.yml`: it starts a PostgreSQL service, loads both SQL files and checks
-the detection results (8 alerts, 4 revisions, 3 cases, 2 sanctions, report 6 scoring 75). A green check on the
-repository therefore proves the database scripts work.
-
-### Making the site public
-
-GitHub **stores** the project, but GitHub Pages only serves static files and cannot run Node.js or PostgreSQL.
-To get a public URL, deploy the repository to a host that runs both:
-
-* **Render (included blueprint):** *New > Blueprint*, pick this repo. `render.yaml` creates the web service and a
-  PostgreSQL database and sets `AUTO_INIT_DB=true`, so the schema and demo data load on first start.
-  (Free database plans are time-limited; check Render's current terms.)
-* **Any Docker host** (Railway, Fly.io, a VPS): build the `Dockerfile` and set `DATABASE_URL`, `SESSION_SECRET`.
-
 ## Database objects
 
 * **11 tables:** `banks`, `users`, `financial_reports`, `report_revisions`, `risk_rules`, `system_alerts`,
@@ -72,7 +47,3 @@ NPL ratio above 5% · balance sheet identity gap above 0.5% · profit jump above
 after submission · filing more than 30 days late · equity below 8% of assets. Severity weights: Low 5, Medium 15,
 High 30, Critical 50 (risk score capped at 100).
 
-## Before real use
-
-Change the demo passwords, set a strong `SESSION_SECRET`, serve over HTTPS and add login rate limiting.
-This is a coursework-grade prototype, not a hardened production system.
