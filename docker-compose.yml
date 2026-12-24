@@ -6,10 +6,11 @@ services:
     environment:
       POSTGRES_DB: bankguard
       POSTGRES_PASSWORD: postgres
-    ports: ["5432:5432"]          # so pgAdmin 4 can connect to localhost:5432
+    networks: [frontend, backend]
+    ports: ["127.0.0.1:5433:5432"] # In Case if you want to use pgAdmin or DG, connect to localhost:5433 (change the port if necesarry.)
     volumes:
       - pgdata:/var/lib/postgresql/data
-      - ./db:/docker-entrypoint-initdb.d:ro
+      - ./db:/docker-entrypoint-initdb.d:ro,Z
     healthcheck:
       test: ["CMD-SHELL", "pg_isready -U postgres -d bankguard"]
       interval: 5s
@@ -20,8 +21,14 @@ services:
       DATABASE_URL: postgres://postgres:postgres@db:5432/bankguard
       SESSION_SECRET: dev-only-secret-change-me
     ports: ["3000:3000"]
+    networks: [frontend, backend]
     depends_on:
       db:
         condition: service_healthy
+networks:
+  frontend:
+  backend:
+    internal: true
+
 volumes:
   pgdata:
